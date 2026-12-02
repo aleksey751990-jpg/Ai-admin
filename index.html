@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Цифровой Администратор — Панель ИИ-виджета для бизнеса</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: #090d10; color: #e2e8f0; display: flex; min-height: 100vh; }
+    .sidebar { width: 230px; background: #0f161b; border-right: 1px solid #1e2d36; padding: 22px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .logo { font-size: 17px; font-weight: 800; color: #10b981; margin-bottom: 18px; padding-left: 10px; letter-spacing: 0.4px; }
+    .nav-item { padding: 10px 12px; border-radius: 9px; color: #94a3b8; font-size: 14px; cursor: pointer; }
+    .nav-item.active { background: #142826; color: #34d399; font-weight: 600; border: 1px solid #1f443e; }
+    .main { flex: 1; padding: 24px; max-width: 1120px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    h1 { font-size: 22px; color: #f8fafc; }
+    .sub { color: #64748b; font-size: 13px; margin-top: 3px; }
+    .badge { background: #142826; color: #34d399; border: 1px solid #1f443e; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .bot-card { background: #0f161b; border: 1px solid #1e2d36; border-radius: 13px; padding: 16px; cursor: pointer; transition: 0.2s; }
+    .bot-card.selected { border-color: #10b981; background: #122120; }
+    .bot-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+    .bot-role { font-size: 12px; color: #10b981; font-weight: 600; }
+    .editor-grid { display: grid; grid-template-columns: 1fr 350px; gap: 20px; background: #0f161b; border: 1px solid #1e2d36; border-radius: 15px; padding: 20px; }
+    @media (max-width: 840px) { body { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; overflow-x: auto; } .editor-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; margin-top: 12px; }
+    input, textarea { width: 100%; background: #090d10; border: 1px solid #243640; color: #fff; padding: 10px 12px; border-radius: 9px; font-size: 14px; }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .btn { background: #10b981; color: #052e16; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-sec { background: #162229; color: #e2e8f0; border: 1px solid #283c47; padding: 10px 14px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .preview-box { background: #090d10; border: 1px solid #243640; border-radius: 13px; display: flex; flex-direction: column; height: 410px; overflow: hidden; }
+    .chat-head { background: #131d24; padding: 12px 14px; font-weight: 600; font-size: 14px; border-bottom: 1px solid #243640; display: flex; justify-content: space-between; align-items: center; }
+    .chat-body { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+    .msg { padding: 9px 12px; border-radius: 11px; max-width: 86%; line-height: 1.4; }
+    .msg.bot { background: #162229; color: #e2e8f0; align-self: flex-start; border: 1px solid #21323b; }
+    .msg.user { background: #10b981; color: #052e16; font-weight: 500; align-self: flex-end; }
+    .chat-foot { display: flex; border-top: 1px solid #243640; padding: 8px; gap: 6px; background: #0f161b; }
+    .chat-foot input { margin: 0; border: none; background: #162229; }
+    .chat-foot button { background: #10b981; color: #052e16; font-weight: bold; border: none; padding: 0 14px; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">◉ SMART ADMIN 24/7</div>
+    <div class="nav-item active">Цифровые менеджеры</div>
+    <div class="nav-item">Конструктор чата</div>
+    <div class="nav-item">Прайс и сценарии</div>
+    <div class="nav-item">Уведомления в телефон</div>
+  </div>
+
+  <div class="main">
+    <div class="top-bar">
+      <div>
+        <h1>Цифровой Администратор для сайта</h1>
+        <p class="sub">Настройка ИИ-консультанта и приёма заявок без абонентской платы</p>
+      </div>
+      <div class="badge">● Готов к вставке на сайт</div>
+    </div>
+
+    <div class="cards">
+      <div class="bot-card selected" id="card0" onclick="selectBot(0)">
+        <div class="bot-name" id="cardName0">Елена — Администратор</div>
+        <div class="bot-role">Консультация и расчёт цены</div>
+      </div>
+      <div class="bot-card" id="card1" onclick="selectBot(1)">
+        <div class="bot-name" id="cardName1">Артём — Мастер-приёмщик</div>
+        <div class="bot-role">Запись на диагностику и ремонт</div>
+      </div>
+    </div>
+
+    <div class="editor-grid">
+      <div>
+        <h3 style="font-size:16px; color:#f8fafc;">Настройка окна чата на сайте</h3>
+        <label>Имя и должность в шапке виджета</label>
+        <input type="text" id="inpName" value="Елена — Администратор">
+
+        <label>Первое сообщение клиенту</label>
+        <textarea id="inpGreet">Добрый день! Подскажу точную стоимость услуг и помогу выбрать удобное время для записи. Какой у вас вопрос?</textarea>
+
+        <label>Прайс-лист и условия (из которых бот берёт ответы)</label>
+        <textarea id="inpRules">Выезд и осмотр — 0 руб. Базовый пакет услуг — от 3 500 руб. Гарантия по договору 1 год.</textarea>
+
+        <div class="btn-row">
+          <button class="btn" onclick="applySettings()">Обновить чат</button>
+          <button class="btn-sec" id="copyBtn" onclick="copyCode()">📋 Скопировать код для сайта</button>
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div class="chat-head">
+          <span id="prevTitle">Елена — Администратор</span>
+          <span style="color:#34d399; font-size:12px;">● онлайн</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+          <div class="msg bot">Добрый день! Подскажу точную стоимость услуг и помогу выбрать удобное время для записи. Какой у вас вопрос?</div>
+        </div>
+        <div class="chat-foot">
+          <input type="text" id="userMsg" placeholder="Напишите вопрос или телефон...">
+          <button onclick="sendDemo()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bots = [
+      { name: "Елена — Администратор", greet: "Добрый день! Подскажу точную стоимость услуг и помогу выбрать удобное время для записи. Какой у вас вопрос?", rules: "Выезд и осмотр — 0 руб. Базовый пакет услуг — от 3 500 руб. Гарантия по договору 1 год." },
+      { name: "Артём — Мастер-приёмщик", greet: "Здравствуйте! Опишите задачу или марку, сориентирую по срокам и стоимости работ.", rules: "Диагностика за 20 минут. Работаем ежедневно с 09:00 до 21:00 без выходных." }
+    ];
+    let current = 0;
+
+    function selectBot(idx) {
+      current = idx;
+      document.getElementById('card0').classList.toggle('selected', idx === 0);
+      document.getElementById('card1').classList.toggle('selected', idx === 1);
+      document.getElementById('inpName').value = bots[idx].name;
+      document.getElementById('inpGreet').value = bots[idx].greet;
+      document.getElementById('inpRules').value = bots[idx].rules;
+      applySettings();
+    }
+
+    function applySettings() {
+      const name = document.getElementById('inpName').value;
+      const greet = document.getElementById('inpGreet').value;
+      bots[current].name = name;
+      bots[current].greet = greet;
+      bots[current].rules = document.getElementById('inpRules').value;
+      document.getElementById('cardName' + current).textContent = name;
+      document.getElementById('prevTitle').textContent = name;
+      document.getElementById('chatBody').innerHTML = `<div class="msg bot">${greet}</div>`;
+    }
+
+    function copyCode() {
+      const btn = document.getElementById('copyBtn');
+      const snippet = `<script src="${window.location.href}widget.js" data-bot="${bots[current].name}"><\/script>`;
+      navigator.clipboard.writeText(snippet);
+      btn.textContent = "✓ Код вставки скопирован!";
+      setTimeout(() => btn.textContent = "📋 Скопировать код для сайта", 2500);
+    }
+
+    function sendDemo() {
+      const inp = document.getElementById('userMsg');
+      const text = inp.value.trim();
+      if (!text) return;
+      const body = document.getElementById('chatBody');
+      body.innerHTML += `<div class="msg user">${text}</div>`;
+      inp.value = '';
+      setTimeout(() => {
+        const hasPhone = /\d{5,}/.test(text);
+        const reply = hasPhone
+          ? `✓ Заявка зафиксирована и отправлена владельцу на телефон! Менеджер свяжется с вами в течение 5 минут.`
+          : `По актуальному прайсу: ${bots[current].rules} Оставьте ваш номер телефона прямо здесь, чтобы закрепить расчёт.`;
+        body.innerHTML += `<div class="msg bot">${reply}</div>`;
+        body.scrollTop = body.scrollHeight;
+      }, 350);
+    }
+  </script>
+</body>
+</html>
